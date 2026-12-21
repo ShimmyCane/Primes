@@ -4,7 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Factor Factory — Code Architecture & Summary</title>
+  <link rel="stylesheet" href="css/kit.css">
   <style>
+    body { --kit-bg: rgba(17,29,56,0.95); --kit-ink: #e2e8f0; --kit-accent: #38bdf8; --kit-line: rgba(255,255,255,0.15); }
     :root {
       --bg: #0b1329;
       --card-bg: #111d38;
@@ -275,8 +277,14 @@
 
 <div class="container">
 
+  <!-- Version note: the line numbers below describe the 1.x files (kept in Archive/V1) -->
+  <section class="section-card" style="border-left: 4px solid var(--warning);">
+    <p style="margin:0"><strong>Note for the grown-up:</strong> this page describes the code as it was in version 1.x (kept in <code>Archive/V1/</code>). Since 2.0.0 the app files are in <code>js/app.js</code> and <code>css/style.css</code>, the start screen is in <code>index.html</code>, and the settings drawer is in <code>js/kit.js</code>. The line numbers and variable tables below are not updated yet.</p>
+  </section>
+
   <!-- Document Header -->
   <header class="doc-header">
+    <p class="badge-bar" style="margin:0 0 14px"><span class="badge">Version 2.0.0 (2026-12-21)</span></p>
     <h1>Primes 01 — Factor Factory</h1>
     <p>Complete Code Architecture, Line-by-Line Breakdown & Interconnected Variable Reference</p>
     <div class="badge-bar">
@@ -661,5 +669,7 @@
 
 </div>
 
+  <script src="js/kit.js"></script>
+<script>window.addEventListener("load",function(){Kit.init({site:"Primes",version:"2.0.0",date:"2026-12-21",key:"primes",log:[{version:"2.0.0",date:"2026-12-21",changes:["Start screen and settings drawer added to the main page.","Files moved into js/ and css/.","Previous site kept in Archive/V1."]}]});});</script>
 </body>
 </html>

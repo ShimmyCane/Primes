@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Primes 01 — Visualize Math</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Primes 2.0 — Factor Factory</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/kit.css">
 </head>
 <body>
   <header>
@@ -12,7 +13,38 @@
   </header>
 
   <main>
-    <section class="viewer">
+    <!-- Start here: the first screen a child sees -->
+    <section id="startSection" class="start" aria-label="Start here">
+      <h2>Start here</h2>
+      <p class="start-hint">Pick one. You can come back here any time.</p>
+      <div class="start-buttons">
+        <button type="button" class="start-btn" data-part="what">What is a prime?</button>
+        <button type="button" class="start-btn" data-part="watch">Watch a number break apart</button>
+        <button type="button" class="start-btn" data-part="quiz">Quiz: find the factors</button>
+      </div>
+      <p class="grown-up"><a href="index_summary.html">For grown-ups: how this site works</a></p>
+    </section>
+
+    <!-- Part: what is a prime -->
+    <section id="whatPanel" class="part hidden" aria-label="What is a prime">
+      <button type="button" class="back-btn" data-back>← Start</button>
+      <div class="card">
+        <h2>What is a prime?</h2>
+        <p>A <strong>prime number</strong> has exactly two factors: <strong>1</strong> and <strong>itself</strong>.</p>
+        <p>Example: 7 can only be made by 1 × 7. So 7 is prime.</p>
+        <p>Not prime: 4 = 2 × 2. Its factors are 1, 2 and 4. That is three factors.</p>
+        <p class="note-one"><strong>1 is special.</strong> It is not prime, and it is not composite.</p>
+        <div class="examples">
+          <div><span class="label">Prime</span> 2 · 3 · 5 · 7 · 11</div>
+          <div><span class="label">Not prime</span> 4 · 6 · 8 · 9 · 10</div>
+        </div>
+        <button type="button" class="start-btn small" data-part="watch">Now watch a number break apart</button>
+      </div>
+    </section>
+
+    <!-- Part: the factor tree (watch and quiz) -->
+    <section id="stage" class="viewer hidden" aria-label="Factor tree">
+      <button type="button" class="back-btn" data-back>← Start</button>
       <div class="canvas-card">
         <div class="tree-shell">
           <div id="quizBadge" class="quiz-badge hidden" aria-live="polite">✕</div>
@@ -33,34 +65,6 @@
         <aside class="visual-panel" aria-label="Factor grid preview">
           <div id="visualGrid" class="visual-grid"></div>
         </aside>
-
-        <button id="settingsBtn" class="settings-btn" aria-label="Settings">⚙</button>
-
-        <div id="settingsPanel" class="settings-panel hidden" role="dialog" aria-hidden="true">
-          <h4>Settings</h4>
-          <label for="modeInput">Mode</label>
-          <select id="modeInput">
-            <option value="learning">Learning mode</option>
-            <option value="quiz" selected>Quiz mode</option>
-          </select>
-          <label for="rangeInput">Slider max range</label>
-          <select id="rangeInput">
-            <option value="25" selected>25 (default)</option>
-            <option value="100">100</option>
-            <option value="200">200</option>
-            <option value="500">500</option>
-            <option value="1000">1000</option>
-          </select>
-          <label for="animateInput">Animation</label>
-          <select id="animateInput">
-            <option value="on" selected>On (grow from seed)</option>
-            <option value="off">Off (instant)</option>
-          </select>
-          <div class="settings-actions">
-            <button id="applySettings">Apply</button>
-            <button id="closeSettings">Close</button>
-          </div>
-        </div>
       </div>
     </section>
   </main>
@@ -69,6 +73,7 @@
     <small id="footerTitle">Factor Factory • Quiz mode</small>
   </footer>
 
-  <script src="app.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/kit.js"></script>
 </body>
 </html>
