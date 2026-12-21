@@ -272,6 +272,44 @@
       }
     }
   </style>
+  <style id="comic-strip-look">
+    /* Comic Strip look (same as css/style.css). Overrides the dark styles above. */
+    :root {
+      --bg: #fffdf6; --card-bg: #ffffff; --card-inner: #ffffff; --accent: #8338ec;
+      --accent-soft: #f1e8ff; --accent-border: #111; --text: #111; --text-muted: #333; --text-bright: #111;
+      --success: #0a6b36; --warning: #7a4f00; --danger: #b3001b; --border: #111;
+      --line-tag-bg: #ffd400; --code-bg: #f4f4f4; --radius: 4px;
+    }
+    body {
+      --kit-bg: #ffffff; --kit-ink: #111; --kit-accent: #8338ec; --kit-line: #111; --kit-font: Arial, Helvetica, sans-serif;
+      background: radial-gradient(#f2d1c9 1.4px, transparent 1.6px) 0 0 / 12px 12px, #fffdf6;
+      color: #111; font-family: Arial, Helvetica, system-ui, sans-serif;
+    }
+    header.doc-header h1 {
+      font: 800 clamp(2rem, 3.5vw, 2.8rem)/1.1 Impact, "Arial Narrow", "Arial Black", sans-serif;
+      text-transform: uppercase; color: #3c1361; background: none; -webkit-background-clip: border-box; -webkit-text-fill-color: #3c1361;
+    }
+    header.doc-header { border-bottom: 3px solid #111; }
+    header.doc-header p, .badge-bar, .intro, .section-card p, li { color: #111; }
+    .badge { background: #ffd400; color: #111; border: 3px solid #111; border-radius: 4px; font-weight: 800; text-transform: uppercase; }
+    .toc-card, .section-card, .diagram-card, .recommendation-box, .tweak-tip, .code-snippet, .var-table, .canvas-card, .visual-panel {
+      background: #fff; border: 3px solid #111 !important; border-radius: 4px !important; box-shadow: 4px 4px 0 #111 !important;
+    }
+    .toc-card h2, .section-card h2, .section-card h3, .toc-card h3, h2, h3 { color: #3c1361; font-family: Impact, "Arial Narrow", "Arial Black", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+    .section-card h2 { color: #3c1361; }
+    a { color: #8338ec; font-weight: 700; }
+    .toc-item, .toc-line, .code-row, .code-row-meta, .code-row-content, .tag-name, .var-name, .code-tag, .recommendation-box, .tweak-tip {
+      background: #fff !important; color: #111 !important; border-color: #111 !important;
+    }
+    .code-tag, .tag-name, .var-name { background: #ffd400 !important; color: #111 !important; border: 2px solid #111; border-radius: 4px; }
+    .code-snippet, code, pre { background: #f4f4f4 !important; color: #111 !important; border-color: #111 !important; }
+    .recommendation-box.implemented { border-left-color: #0a6b36 !important; }
+    .diagram-svg-wrap, .diagram-card svg { background: #fff; }
+    .diagram-svg-wrap text, .diagram-card text { fill: #111; }
+    .diagram-svg-wrap rect, .diagram-svg-wrap circle, .diagram-card rect, .diagram-card circle { stroke: #111 !important; stroke-width: 2.5; }
+    * { border-radius: 4px; }
+    .badge, .code-tag, .tag-name, .var-name { border-radius: 4px; }
+  </style>
 </head>
 <body>
 

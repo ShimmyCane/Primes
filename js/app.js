@@ -188,8 +188,6 @@ function renderTreeSVG(fullTree, container) {
         y1: parentY + 11,
         x2: childX,
         y2: childY - 11,
-        stroke: '#9ca3af',
-        'stroke-width': 1.2
       });
       if (shouldAnimateLeft) {
         line.setAttribute('class', 'tree-link animate-grow');
@@ -207,8 +205,6 @@ function renderTreeSVG(fullTree, container) {
         y1: parentY + 11,
         x2: childX,
         y2: childY - 11,
-        stroke: '#9ca3af',
-        'stroke-width': 1.2
       });
       if (shouldAnimateLeft) {
         line.setAttribute('class', 'tree-link animate-grow');
@@ -227,25 +223,18 @@ function renderTreeSVG(fullTree, container) {
       const markerY = Math.min(leftY, rightY) - 8;
 
       const markerG = createSvgElement('g');
+      markerG.setAttribute('class', 'tree-marker');
       if (shouldAnimateLeft) {
         markerG.setAttribute('class', 'tree-marker animate-grow');
         markerG.style.animationDelay = currentMode === 'learning' ? `${current.depth * 250 + 100}ms` : '60ms';
       }
 
-      markerG.appendChild(createSvgElement('circle', {
-        cx: markerX,
-        cy: markerY - 2,
-        r: 6,
-        fill: '#ffffff',
-        stroke: '#e5e7eb',
-        'stroke-width': 0.8
-      }));
+      markerG.appendChild(createSvgElement('circle', { cx: markerX, cy: markerY - 2, r: 6 }));
 
       const marker = createSvgElement('text', {
         x: markerX,
         y: markerY + 1,
         'font-size': markerFont,
-        fill: '#6b7280',
         'text-anchor': 'middle',
         'dominant-baseline': 'middle'
       });
@@ -291,7 +280,6 @@ function renderTreeSVG(fullTree, container) {
       x,
       y,
       'font-size': numberFont,
-      fill: '#111827'
     });
     text.textContent = current.value;
     group.appendChild(text);
