@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Factor Factory — Code Architecture & Summary</title>
+  <style>
+    :root {
+      --bg: #0b1329;
+      --card-bg: #111d38;
+      --card-inner: #18274a;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --accent-border: rgba(56, 189, 248, 0.3);
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-bright: #ffffff;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --border: rgba(255, 255, 255, 0.08);
+      --line-tag-bg: #1e293b;
+      --code-bg: #090f1f;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+      background: radial-gradient(circle at 50% 0%, #152449 0%, #080d1a 100%);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 32px 20px 80px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header.doc-header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    header.doc-header h1 {
+      font-size: clamp(2rem, 3.5vw, 2.8rem);
+      margin: 0 0 8px;
+      color: var(--text-bright);
+      background: linear-gradient(135deg, #7dd3fc, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header.doc-header p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      margin: 0;
+    }
+    .badge-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* TOC Section */
+    .toc-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 36px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    .toc-card h2 {
+      margin-top: 0;
+      font-size: 1.35rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .toc-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--card-inner);
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--text);
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+    }
+    .toc-item:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      transform: translateY(-2px);
+      color: var(--text-bright);
+    }
+    .toc-line {
+      font-family: monospace;
+      font-size: 0.85rem;
+      background: var(--line-tag-bg);
+      color: var(--accent);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    /* Diagram Section */
+    .diagram-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 36px;
+    }
+    .diagram-card h2 {
+      margin-top: 0;
+      color: var(--accent);
+      font-size: 1.4rem;
+    }
+    .diagram-svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      text-align: center;
+      padding: 10px 0;
+    }
+
+    /* Section Cards */
+    .section-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 36px;
+    }
+    .section-card h2 {
+      margin-top: 0;
+      font-size: 1.45rem;
+      color: var(--text-bright);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .code-row {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 20px;
+      padding: 16px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .code-row:last-child {
+      border-bottom: none;
+    }
+    .code-row-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .code-tag {
+      font-family: monospace;
+      font-size: 0.9rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .tag-name {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .code-row-content p {
+      margin: 0 0 8px;
+    }
+    .code-snippet {
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      background: var(--code-bg);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: #93c5fd;
+      overflow-x: auto;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Table Styles */
+    .var-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 0.92rem;
+    }
+    .var-table th, .var-table td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .var-table th {
+      background: var(--card-inner);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .var-table tr:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .var-name {
+      font-family: monospace;
+      font-weight: 700;
+      color: #7dd3fc;
+    }
+    .tweak-tip {
+      background: rgba(251, 191, 36, 0.1);
+      border-left: 3px solid var(--warning);
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      color: #fde68a;
+      margin-top: 6px;
+    }
+    .recommendation-box {
+      background: var(--card-inner);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      border-left: 4px solid var(--success);
+    }
+    .recommendation-box.implemented {
+      border-left-color: var(--success);
+      background: rgba(52, 211, 153, 0.08);
+    }
+    .recommendation-box h4 {
+      margin: 0 0 6px;
+      color: var(--text-bright);
+      font-size: 1.05rem;
+    }
+
+    @media (max-width: 768px) {
+      .code-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .var-table {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Document Header -->
+  <header class="doc-header">
+    <h1>Primes 01 — Factor Factory</h1>
+    <p>Complete Code Architecture, Line-by-Line Breakdown & Interconnected Variable Reference</p>
+    <div class="badge-bar">
+      <span class="badge">Target: index.html</span>
+      <span class="badge">Linked: app.js &amp; style.css</span>
+      <span class="badge">Platform: iPad / Tablet Touch Optimized</span>
+      <span class="badge">Feature: Seed-Growth Animations &amp; Quiz Secrecy</span>
+    </div>
+  </header>
+
+  <!-- Table of Contents -->
+  <section class="toc-card" id="toc">
+    <h2>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h7"/></svg>
+      Table of Contents — index.html Structure
+    </h2>
+    <div class="toc-grid">
+      <a href="#sec-head" class="toc-item">
+        <span class="toc-line">Lines 1–8</span>
+        <span>Document Head &amp; Meta</span>
+      </a>
+      <a href="#sec-header" class="toc-item">
+        <span class="toc-line">Lines 10–12</span>
+        <span>App Header &amp; Branding</span>
+      </a>
+      <a href="#sec-tree" class="toc-item">
+        <span class="toc-line">Lines 16–20</span>
+        <span>Stage Shell &amp; SVG Tree Stage</span>
+      </a>
+      <a href="#sec-results" class="toc-item">
+        <span class="toc-line">Lines 22–31</span>
+        <span>Factor Equation &amp; Quiz Row</span>
+      </a>
+      <a href="#sec-preview" class="toc-item">
+        <span class="toc-line">Lines 33–35</span>
+        <span>Visual Grid Aside Panel</span>
+      </a>
+      <a href="#sec-settings" class="toc-item">
+        <span class="toc-line">Lines 37–63</span>
+        <span>Settings Modal &amp; Animate Option</span>
+      </a>
+      <a href="#sec-footer" class="toc-item">
+        <span class="toc-line">Lines 68–73</span>
+        <span>Footer &amp; Script Loading</span>
+      </a>
+      <a href="#sec-vars-js" class="toc-item">
+        <span class="toc-line">JS Variables</span>
+        <span>JavaScript Connections &amp; State</span>
+      </a>
+      <a href="#sec-vars-css" class="toc-item">
+        <span class="toc-line">CSS Rules</span>
+        <span>CSS Tokens, Animations &amp; Layout</span>
+      </a>
+      <a href="#sec-review" class="toc-item">
+        <span class="toc-line">Pedagogy</span>
+        <span>Prime Secrecy &amp; Animation Mechanics</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Graphical Architecture Diagram -->
+  <section class="diagram-card">
+    <h2>Visual Architecture &amp; Component Map</h2>
+    <p style="color: var(--text-muted); margin-top: 0;">
+      How DOM nodes in <code>index.html</code> coordinate with <code>app.js</code> state and <code>style.css</code> presentation.
+    </p>
+    <div class="diagram-svg-wrap">
+      <svg viewBox="0 0 1000 480" width="100%" height="480" style="max-width: 1000px; background: #080f24; border-radius: 12px; border: 1px solid var(--border);">
+        <defs>
+          <linearGradient id="gradCard" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1e293b"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+          <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#38bdf8" flood-opacity="0.25"/>
+          </filter>
+        </defs>
+
+        <!-- Container Frame: .canvas-card -->
+        <rect x="50" y="30" width="900" height="420" rx="16" fill="url(#gradCard)" stroke="#334155" stroke-width="2"/>
+        <text x="75" y="65" fill="#94a3b8" font-size="14" font-weight="700" letter-spacing="1">DOM CONTAINER: &lt;div class="canvas-card"&gt;</text>
+
+        <!-- Tree Shell: #treeContainer -->
+        <rect x="75" y="85" width="460" height="230" rx="12" fill="#0b1329" stroke="#1e3a8a" stroke-width="1.5"/>
+        <text x="95" y="115" fill="#38bdf8" font-size="14" font-weight="600">&lt;div class="tree-shell"&gt; ➔ #treeContainer (Seed-Growth Animations)</text>
+        <!-- Mock Tree: Stable (210, 46) Anchor -->
+        <circle cx="305" cy="140" r="16" fill="#eff6ff" stroke="#2563eb" stroke-width="3" filter="url(#glow)"/>
+        <text x="305" y="145" fill="#1e293b" font-weight="bold" font-size="12" text-anchor="middle">12</text>
+        <line x1="295" y1="154" x2="230" y2="190" stroke="#64748b" stroke-width="1.5"/>
+        <line x1="315" y1="154" x2="380" y2="190" stroke="#64748b" stroke-width="1.5"/>
+        <circle cx="230" cy="195" r="14" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+        <text x="230" y="199" fill="#1e293b" font-weight="bold" font-size="11" text-anchor="middle">2</text>
+        <circle cx="380" cy="195" r="14" fill="#eff6ff" stroke="#6b7280" stroke-width="2"/>
+        <text x="380" y="199" fill="#1e293b" font-weight="bold" font-size="11" text-anchor="middle">6</text>
+        <line x1="370" y1="207" x2="340" y2="235" stroke="#64748b" stroke-width="1.5"/>
+        <line x1="390" y1="207" x2="420" y2="235" stroke="#64748b" stroke-width="1.5"/>
+        <circle cx="340" cy="240" r="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+        <text x="340" y="244" fill="#1e293b" font-weight="bold" font-size="10" text-anchor="middle">2</text>
+        <circle cx="420" cy="240" r="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+        <text x="420" y="244" fill="#1e293b" font-weight="bold" font-size="10" text-anchor="middle">3</text>
+        
+        <!-- Badge #quizBadge -->
+        <circle cx="505" cy="115" r="16" fill="#ef4444" filter="url(#glow)"/>
+        <text x="505" y="121" fill="#ffffff" font-weight="bold" font-size="16" text-anchor="middle">✕</text>
+        <text x="505" y="145" fill="#f87171" font-size="10" text-anchor="middle">#quizBadge</text>
+
+        <!-- Visual Grid Preview: .visual-panel -->
+        <rect x="560" y="85" width="365" height="230" rx="12" fill="#0b1329" stroke="#334155" stroke-width="1.5"/>
+        <text x="580" y="115" fill="#a78bfa" font-size="14" font-weight="600">&lt;aside class="visual-panel"&gt; ➔ #visualGrid</text>
+        <g transform="translate(620, 140)">
+          <rect x="0" y="0" width="48" height="48" rx="6" fill="rgba(56,189,248,0.2)" stroke="#38bdf8"/>
+          <rect x="6" y="6" width="16" height="16" rx="3" fill="#38bdf8"/>
+          <rect x="26" y="6" width="16" height="16" rx="3" fill="#38bdf8"/>
+          <rect x="6" y="26" width="16" height="16" rx="3" fill="#38bdf8"/>
+          <rect x="26" y="26" width="16" height="16" rx="3" fill="#38bdf8"/>
+
+          <rect x="60" y="0" width="48" height="48" rx="6" fill="rgba(192,132,252,0.2)" stroke="#c084fc"/>
+          <rect x="66" y="6" width="16" height="16" rx="3" fill="#c084fc"/>
+          <rect x="86" y="6" width="16" height="16" rx="3" fill="#c084fc"/>
+          <rect x="66" y="26" width="16" height="16" rx="3" fill="#c084fc"/>
+          <rect x="86" y="26" width="16" height="16" rx="3" fill="#c084fc"/>
+        </g>
+        <text x="742" y="240" fill="#94a3b8" font-size="11" text-anchor="middle">Nested factor groupings (renderGridPreview)</text>
+
+        <!-- Result & Interaction Row -->
+        <rect x="75" y="330" width="770" height="100" rx="12" fill="#0b1329" stroke="#334155" stroke-width="1.5"/>
+        <text x="95" y="355" fill="#e2e8f0" font-size="13" font-weight="700">#factorization: "Find factors of 88:" (Secrecy preserved) ➔ Reveals equation upon completion</text>
+        <text x="95" y="380" fill="#94a3b8" font-size="12">#slider-row: [Slider: 1..25] • Value: 88 • #statusLine: "Great job!"</text>
+        <text x="95" y="408" fill="#34d399" font-size="12">#quizChoices: [Button: 2] [Button: 5] [Button: 7] ... [Button: Prime (Far Right)]</text>
+
+        <!-- Settings Button #settingsBtn -->
+        <circle cx="885" cy="380" r="22" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+        <text x="885" y="386" fill="#7dd3fc" font-size="18" text-anchor="middle">⚙</text>
+        <text x="885" y="415" fill="#94a3b8" font-size="9" text-anchor="middle">#settingsBtn</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Detailed HTML Breakdown by Section -->
+  <section class="section-card" id="sec-breakdown">
+    <h2>
+      <span>Line-by-Line Breakdown of <code>index.html</code></span>
+      <span style="font-size: 0.9rem; color: var(--text-muted); font-weight: normal;">75 Lines Total</span>
+    </h2>
+
+    <!-- Head -->
+    <div class="code-row" id="sec-head">
+      <div class="code-row-meta">
+        <span class="code-tag">Lines 1–8</span>
+        <span class="tag-name">Document Head</span>
+      </div>
+      <div class="code-row-content">
+        <p><strong>HTML5 doctype, viewport metadata, and asset linkage:</strong> Sets tablet viewport behavior. Specifically, <code>maximum-scale=1.0, user-scalable=no</code> locks zoom on iPad Safari. Links <code>style.css</code>.</p>
+        <div class="code-snippet">&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"&gt;
+&lt;title&gt;Primes 01 — Visualize Math&lt;/title&gt;
+&lt;link rel="stylesheet" href="style.css"&gt;</div>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="code-row" id="sec-header">
+      <div class="code-row-meta">
+        <span class="code-tag">Lines 10–12</span>
+        <span class="tag-name">Header</span>
+      </div>
+      <div class="code-row-content">
+        <p><strong>App Branding:</strong> Contains top-level <code>&lt;h1&gt;Factor Factory&lt;/h1&gt;</code> minimal header.</p>
+      </div>
+    </div>
+
+    <!-- Tree Shell -->
+    <div class="code-row" id="sec-tree">
+      <div class="code-row-meta">
+        <span class="code-tag">Lines 16–20</span>
+        <span class="tag-name">Tree Stage</span>
+      </div>
+      <div class="code-row-content">
+        <p><strong>SVG Factor Tree Mount &amp; Quiz Indicator:</strong> Holds <code>#quizBadge</code> (red ✕) and <code>#treeContainer</code> for mounting animated SVG tree stages.</p>
+      </div>
+    </div>
+
+    <!-- Result Row -->
+    <div class="code-row" id="sec-results">
+      <div class="code-row-meta">
+        <span class="code-tag">Lines 22–31</span>
+        <span class="tag-name">Results &amp; Controls</span>
+      </div>
+      <div class="code-row-content">
+        <p><strong>Equation string, interactive slider, and quiz action pills:</strong></p>
+        <ul>
+          <li><code>#factorization</code> (Line 23): Displays secret challenge in Quiz mode (e.g. <code>Find factors of 17:</code>) and reveals delayed equation in Learning mode.</li>
+          <li><code>#slider</code> (Line 26): HTML5 range input controlling integer $n$.</li>
+          <li><code>#sliderValue</code> (Line 27): Digital readout displaying the slider value.</li>
+          <li><code>#statusLine</code> (Line 29): Text message banner reporting progress and hints.</li>
+          <li><code>#quizChoices</code> (Line 30): Container dynamically populated with interactive factor pills, with "Prime" always anchored at the far right.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Visual Panel -->
+    <div class="code-row" id="sec-preview">
+      <div class="code-row-meta">
+        <span class="code-tag">Lines 33–35</span>
+        <span class="tag-name">Visual Grid</span>
+      </div>
+      <div class="code-row-content">
+        <p><strong>Factor Block Preview Panel (Right Column):</strong> <code>#visualGrid</code> is populated by <code>renderGridPreview(n)</code> to show nested 2D block groupings.</p>
+      </div>
+    </div>
+
+    <!-- Settings Button & Modal -->
+    <div class="code-row" id="sec-settings">
+      <div class="code-row-meta">
+        <span class="code-tag">Lines 37–63</span>
+        <span class="tag-name">Settings Modal</span>
+      </div>
+      <div class="code-row-content">
+        <p><strong>Configuration &amp; Extended Controls:</strong></p>
+        <ul>
+          <li><code>#settingsBtn</code> (Line 37): Gear icon button.</li>
+          <li><code>#settingsPanel</code> (Line 39): Floating dialog modal containing:
+            <ul>
+              <li><code>#modeInput</code> (Lines 42–45): Dropdown toggling between Learning and Quiz mode.</li>
+              <li><code>#rangeInput</code> (Lines 47–53): Max slider limit (25, 100, 200, 500, 1000).</li>
+              <li><code>#animateInput</code> (Lines 54–58): Animation toggle (On: grow from seed / Off: instant).</li>
+              <li><code>#applySettings</code> &amp; <code>#closeSettings</code> (Lines 59–62): Modal action buttons.</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Footer & Script -->
+    <div class="code-row" id="sec-footer">
+      <div class="code-row-meta">
+        <span class="code-tag">Lines 68–73</span>
+        <span class="tag-name">Footer &amp; Script</span>
+      </div>
+      <div class="code-row-content">
+        <p><strong>Mode Indicator &amp; Logic Initialization:</strong> <code>#footerTitle</code> shows the active mode. Line 72 loads <code>app.js</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- JavaScript Variables Reference -->
+  <section class="section-card" id="sec-vars-js">
+    <h2>JavaScript Variables &amp; DOM Hooks in <code>app.js</code></h2>
+    <p style="color: var(--text-muted); margin-top: 0;">
+      Variables in <code>app.js</code> that query, control, or render inside <code>index.html</code> elements.
+    </p>
+
+    <table class="var-table">
+      <thead>
+        <tr>
+          <th style="width: 22%;">Variable / Constant</th>
+          <th style="width: 28%;">Target Element / Type</th>
+          <th>Function &amp; How to Tweak</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="var-name">isAnimated</span></td>
+          <td><code>Boolean (true)</code></td>
+          <td>
+            Controls whether bubbles pop and grow from the seed root, lines stretch, and equation text reveals with a 1-second delay.
+            <div class="tweak-tip"><strong>Tweak:</strong> Set in settings dropdown or initial value in line 10 of <code>app.js</code>.</div>
+          </td>
+        </tr>
+        <tr>
+          <td><span class="var-name">factorizationTimer</span></td>
+          <td><code>TimerID | null</code></td>
+          <td>
+            Tracks the 1-second (1000ms) delay before revealing the expanded factorization equation in Learning mode.
+          </td>
+        </tr>
+        <tr>
+          <td><span class="var-name">justRevealedParentId</span></td>
+          <td><code>String | null</code></td>
+          <td>
+            Tracks the parent node whose children were just unlocked in Quiz mode to trigger growth animations specifically for the newly spawned branches.
+          </td>
+        </tr>
+        <tr>
+          <td><span class="var-name">currentMode</span></td>
+          <td><code>String ('quiz' | 'learning')</code></td>
+          <td>
+            Default set to <code>'quiz'</code> matching the project acceptance criteria.
+          </td>
+        </tr>
+        <tr>
+          <td><span class="var-name">quizReveals</span></td>
+          <td><code>Set&lt;string&gt;</code></td>
+          <td>
+            Set of solved parent node IDs (e.g. <code>'root'</code>, <code>'root-R'</code>). When a parent's ID is stored, its child split is rendered visible.
+          </td>
+        </tr>
+        <tr>
+          <td><span class="var-name">activeQuizNodeId</span></td>
+          <td><code>String | null</code></td>
+          <td>
+            Tracks the active composite bubble currently targeted in Quiz mode. Highlighted with CSS class <code>.quiz-target</code>.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- CSS Variables & Tokens Reference -->
+  <section class="section-card" id="sec-vars-css">
+    <h2>CSS Design Tokens &amp; Animation Keyframes in <code>style.css</code></h2>
+
+    <table class="var-table">
+      <thead>
+        <tr>
+          <th style="width: 22%;">CSS Class / Keyframe</th>
+          <th style="width: 28%;">Animation Property</th>
+          <th>Visual Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="var-name">@keyframes bubbleGrow</span></td>
+          <td><code>transform: scale(0 ➔ 1.18 ➔ 1)</code></td>
+          <td>Elastic bounce growth for factor bubbles sprouting from their parent nodes.</td>
+        </tr>
+        <tr>
+          <td><span class="var-name">@keyframes buttonPop</span></td>
+          <td><code>transform: scale(1 ➔ 1.22 ➔ 1)</code></td>
+          <td>Active tactile feedback when a child taps the correct factor choice.</td>
+        </tr>
+        <tr>
+          <td><span class="var-name">@keyframes buttonShake</span></td>
+          <td><code>transform: translateX(±4px)</code></td>
+          <td>Gentle shake feedback on wrong answers.</td>
+        </tr>
+        <tr>
+          <td><span class="var-name">.factor-node.animate-grow</span></td>
+          <td><code>animation: bubbleGrow 0.48s</code></td>
+          <td>Applied dynamically in JS with staggered <code>animation-delay</code> per depth level.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Pedagogy & Implemented Enhancements Section -->
+  <section class="section-card" id="sec-review">
+    <h2>Implemented Pedagogy &amp; Animation Mechanics</h2>
+
+    <div class="recommendation-box implemented">
+      <h4>1. Prime Secrecy in Quiz Mode (e.g. 17)</h4>
+      <p>
+        The app no longer spoils whether a number is prime. For $n = 17$, the challenge simply reads:
+        <em>"Find factors of 17:"</em>.
+        Only after the child correctly identifies and taps <strong>"Prime"</strong> does the app confirm:
+        <em>"Great job! 17 is a prime number."</em>
+      </p>
+    </div>
+
+    <div class="recommendation-box implemented">
+      <h4>2. "Prime" Choice Anchored to the Far Right (e.g. 88)</h4>
+      <p>
+        In Quiz mode for composite numbers (like 88), multiple factor candidates and distractors are provided (e.g. 2, 5, 7, 3), and <strong>"Prime" is always positioned as the far right button</strong>. Choosing "Prime" on composite numbers counts as an incorrect attempt.
+      </p>
+    </div>
+
+    <div class="recommendation-box implemented">
+      <h4>3. Seed-Growth Animation with 1-Second Equation Delay (e.g. 12)</h4>
+      <p>
+        In Learning mode with Animation enabled:
+        The root seed bubble appears, tree links branch downward, and child bubbles pop into existence level-by-level with staggered elastic spring keyframes.
+        The factorization equation shows <em>"Factoring 12..."</em> with an intentional 1-second delay before revealing the full expansion: <em>"12 factors into 2 × 2 × 3."</em>
+      </p>
+    </div>
+
+    <div class="recommendation-box implemented">
+      <h4>4. Interactive Quiz Selection Animation</h4>
+      <p>
+        When the child taps the correct answer in Quiz mode, the button pops with an elastic spring animation, and the corresponding child bubbles instantly sprout and grow out of the parent bubble.
+      </p>
+    </div>
+  </section>
+
+</div>
+
+</body>
+</html>

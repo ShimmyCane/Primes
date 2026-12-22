@@ -1,84 +1,91 @@
-# Primes 01 — Factor Factory
+# Primes — Factor Factory: design schematic (v2.0.0)
 
-## Objective
-Create a lightweight interactive visualizer that helps users understand how composite numbers break down into prime factors. The interface should feel like a polished iPad/tablet app, with a central factor tree on the left and a grouped-block preview on the right for larger screens.
+Status: draft for Jimmy's review. The 1.x design is kept in `Archive/V1/schematic.md`.
 
-## Core behavior
-- The user adjusts a slider for n.
-- The app checks whether n is prime.
-- If composite, it finds the smallest factor and splits the number into two children.
-- The tree continues recursively until only prime leaves remain.
-- The final display shows the prime factors in expanded form, such as `2 × 2 × 2`.
-- The right-side panel visualizes the same factor structure as grouped blocks.
-- The default starting value is 8 for the scripted quiz flow.
-- Learning mode shows the automatic factor breakdown; quiz mode hides it until the user selects the next correct factor pair.
-- The footer title updates to reflect the active mode: “Learning mode” or “Quiz mode”.
-- The slider max can be increased via settings to 25, 100, 200, 500, or 1000.
+## 1. Purpose and audience
+- Child: about 8 to 11 (grade 4 is where primes come up in the sources; see `research/01-age-and-standard.md`).
+- Adult helper: a parent or teacher who sits with the child, reads the first card aloud if needed, and uses `index_summary.html` for the code notes.
+- Goal: the child can say what a prime is, find the factors of a small number, and see that a number's prime factors are the "ends" of its factor tree.
 
-## Interaction flow
+## 2. How the site is visited
 
-1. The app starts on 8 in the quiz flow.
-2. The user chooses the factor pair that breaks 8 into 4 × 2.
-3. After a correct choice, the tree reveals the next step for 4 and the user chooses 2.
-4. Completing the sequence shows the full factorization as `2 × 2 × 2` and displays “Great job!”.
-5. A wrong choice subtracts a life and shows “Try again”.
-6. After three wrong attempts, the answer is revealed automatically and the user is shown the correct path.
-7. Learning mode keeps the full factor tree visible without the quiz gating.
-8. Wide screens show a grouped block preview panel on the right; small/portrait layouts hide the preview to preserve clarity.
+### 2a. Visit flow (text diagram)
 
-## Data model
-The app uses a simple tree structure:
+```
+arrive (index.html)
+   │
+   ▼
+Start here  ── three large buttons ──────────────────────────┐
+   │                                                        │
+   ├─► What is a prime?   (one card: rule, examples, 1)      │
+   │      └─► "Now watch a number break apart" ──┐           │
+   │                                             ▼           │
+   ├─► Watch a number break apart  (learning mode)           │
+   │      slider n: tree grows, sentence says "12 factors    │
+   │      into 2 × 2 × 3", blocks on wide screens            │
+   │                                                        │
+   ├─► Quiz: find the factors  (quiz mode)                   │
+   │      tap a factor pair; "Prime" is always the last      │
+   │      choice; 3 wrong = answer shown                     │
+   │                                                        │
+   └─► For grown-ups: index_summary.html (code notes)        │
+                                                            │
+return: "← Start" (any part) ◄──────────────────────────────┘
+        ⚙️ drawer (any page) for settings, notes and version log
+```
 
-- node.value: current number
-- node.left: smaller factor branch
-- node.right: remaining factor branch
-- node.leaf: true when the node is prime
+### 2b. How a child moves from one idea to the next
+```
+"what is a prime?"  ──►  "watch 12 break apart"  ──►  "quiz: find the factors of 12"
+(rule and examples)      (the tree: 12 = 2 × 6,        (pick 2, then 2, then 3)
+                          6 = 2 × 3)                     │
+                                                         ▼
+                                       "find them with a sieve" (planned, see TODO.md)
+```
+The "Now watch…" button on the prime card and the "Watch" start button both go to learning mode with n = 8 (the current starting number). The slider takes the child to any n up to the chosen max.
 
-This recursively splits numbers until all leaves are prime numbers.
+## 3. Strategy for helping the child explore
 
-## Rendering rules
-- The tree is rendered with SVG so nodes remain aligned and stable.
-- Prime leaves are highlighted with a blue stroke.
-- Multiplication markers are placed between sibling branches.
-- The tree layout is kept visually centered and does not jump dramatically when the number changes.
-- The grouped preview recursively clusters factors into visual blocks, emphasizing nested grouping and equal partitions.
+### 3a. The ladder: look, try, check, explore, remember
+1. **Look.** Learning mode shows the whole tree and the sentence. Nothing is asked.
+2. **Try.** Quiz mode asks one small question at a time (which pair makes this number).
+3. **Check.** A right answer turns green and the next step appears. A wrong answer says "Try again" and costs one of three lives.
+4. **Explore.** The slider moves n. The child can go back to "← Start" and try another part.
+5. **Remember.** The finished factorization stays on screen ("8 factors into 2 × 2 × 2"). A planned card will hold the three words for each prime idea (TODO.md).
 
-## Layout specification
-- Full app width is centered on a dark background.
-- Main card is a large white panel with rounded corners.
-- Wide layout: tree left, block preview right.
-- Narrow layout: tree only, with preview hidden.
-- Footer remains minimal and consistent with the app title.
+This ladder is a teaching model we chose, not a documented method. It is labelled as such on the grown-up page.
 
-## Example
-For the default scripted quiz:
+### 3b. Hints
+- Hints come only when the child asks (planned: a "Help" button). Nothing is shown by default.
+- Wrong answers do not show the answer until three have been tried; then the answer is shown with the path.
 
-- Start at 8.
-- Select 4 to reveal the next split: 4 × 2.
-- Select 2 to reveal the final split: 2 × 2 × 2.
+### 3c. What the child sees first
+- A title, a one-line hint ("Pick one. You can come back here any time."), and three large buttons. Nothing else competes on the first screen.
 
-Result shown as:
+### 3d. How progress is shown without pressure
+- Lives are shown as a red ✕ only after a wrong answer. There is no score and no timer.
+- Finished numbers stay on screen; nothing is lost when the child changes part.
 
-- 8 factors into 2 × 2 × 2.
+## 4. Pages and what each does
+| Page | What it does | For |
+|---|---|---|
+| `index.html` | Start screen, "What is a prime?" card, factor tree (watch and quiz), block preview on wide screens | Child, with helper |
+| `index_summary.html` | Code architecture and pedagogy notes (1.x line numbers, banner says so) | Grown-up |
 
-## Implementation structure
-- HTML: page shell, slider, settings, footer
-- CSS: card layout, dark theme, responsive split vs stacked presentation
-- JavaScript:
-  - prime detection
-  - smallest-factor extraction
-  - recursive tree construction
-  - SVG rendering
-  - leaf collection for display text
-  - block-preview generation
-  - settings and initialization logic
+## 5. Settings (the ⚙️ drawer, same on every page)
+1. **About this version:** site name, version 2.0.0, date.
+2. **Page settings** (index.html): Mode (learning or quiz), Slider max range (25 default; 100, 200, 500, 1000), Animation (on or off), Apply.
+3. **Notes for improvement:** write a note, it is saved with the part it was about ("Watch a number (n = 12)"). Stored on this device only.
+4. **Version log:** 2.0.0 and the changes listed in `index.html`.
 
-## Acceptance criteria
-- Starts at 8 by default in quiz mode
-- Shows the scripted sequence: 8 → 4 × 2 → 2 × 2 × 2
-- Displays “Great job!” on successful progress and “Try again” on a wrong answer
-- Resets to three lives and reveals the answer after three wrong attempts
-- Tree remains readable for small and large composite numbers
-- Wide screens show grouped preview blocks
-- Narrow screens hide the preview panel
-- Settings allow max values of 25, 100, 200, 500, and 1000
+## 6. Files
+- `index.html`, `index_summary.html`: pages.
+- `js/app.js`: factor logic, tree drawing, quiz, block preview, start screen.
+- `js/kit.js`, `css/kit.css`: shared settings drawer (copied, not edited).
+- `css/style.css`: site look.
+- `research/`: research index and one file per question.
+- `TODO.md`, `lessons.md`, `CLAUDE.md`, `convo/`.
+- `Archive/V1/`: the 1.x site, copied unchanged.
+
+## 7. Status log (newest first)
+- 2026-12-21: Restructured to the house style as 2.0.0. Start screen with three choices; settings in one drawer with notes and version log; files moved into js/ and css/; research written (`research/`). The previous site is archived as `Archive/V1/`. Fixed: the quiz no longer offers answers for 1.
